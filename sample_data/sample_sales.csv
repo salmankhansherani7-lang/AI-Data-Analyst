@@ -1,0 +1,159 @@
+Order_ID,Order_Date,Region,Customer_Segment,Category,Product,Quantity,Discount,Sales,Cost,Profit
+ORD-1001,2025-01-21,North America,Mid-Market,Software,Enterprise BI License,4,0.0,2992.0,1160,1832.0
+ORD-1002,2025-01-05,Asia Pacific,Small Business,Software,Enterprise BI License,2,0.15,1271.6,580,691.6
+ORD-1003,2025-01-14,North America,Enterprise,Software,Cloud Analytics Suite,4,0.15,1256.64,640,616.64
+ORD-1004,2025-01-20,Europe,Small Business,Software,Cloud Analytics Suite,11,0.15,3455.76,1760,1695.76
+ORD-1005,2025-01-14,Europe,Mid-Market,Hardware,Edge Gateway Pro,13,0.0,5834.4,3835,1999.4
+ORD-1006,2025-01-25,Asia Pacific,Mid-Market,Hardware,Smart Sensor Hub,5,0.0,,725,419.0
+ORD-1007,2025-01-07,North America,Mid-Market,Services,Executive Training,2,0.05,585.2,220,365.2
+ORD-1008,2025-01-28,Europe,Enterprise,Services,Executive Training,12,0.1,3326.4,1320,2006.4
+ORD-1009,2025-01-18,Latin America,Mid-Market,Software,Enterprise BI License,2,0.15,1271.6,580,691.6
+ORD-1010,2025-01-10,Europe,Small Business,Services,Executive Training,2,0.0,616.0,220,396.0
+ORD-1011,2025-01-22,Asia Pacific,Enterprise,Hardware,Edge Gateway Pro,14,0.0,6283.2,4130,2153.2
+ORD-1012,2025-01-28,Europe,Mid-Market,Software,Enterprise BI License,11,0.05,7816.6,3190,4626.6
+ORD-1013,2025-01-06,North America,Small Business,Services,Executive Training,5,0.0,1540.0,550,990.0
+ORD-1014,2025-02-20,Europe,Enterprise,Hardware,Smart Sensor Hub,3,0.1,617.76,435,182.76
+ORD-1015,2025-02-13,Latin America,Small Business,Services,Data Onboarding Pack,12,0.15,5385.6,2880,2505.6
+ORD-1016,2025-02-08,Asia Pacific,Enterprise,Services,Executive Training,4,0.0,1232.0,440,792.0
+ORD-1017,2025-02-26,Europe,Enterprise,Services,Executive Training,4,0.15,1047.2,440,607.2
+ORD-1018,2025-02-23,North America,Mid-Market,Services,Executive Training,7,0.1,1940.4,770,1170.4
+ORD-1019,2025-02-05,North America,Small Business,Services,Data Onboarding Pack,9,0.15,4039.2,2160,1879.2
+ORD-1020,2025-02-09,Latin America,Mid-Market,Accessories,Ergonomic Dock Station,6,0.0,739.2,492,247.2
+ORD-1021,2025-02-05,North America,Enterprise,Accessories,USB-C Multiport Hub,14,0.0,924.0,588,336.0
+ORD-1022,2025-02-05,Asia Pacific,Mid-Market,Hardware,Smart Sensor Hub,10,0.0,2288.0,1450,838.0
+ORD-1023,2025-02-13,Europe,Mid-Market,Accessories,Ergonomic Dock Station,9,0.05,1053.36,738,315.36
+ORD-1024,2025-02-18,Asia Pacific,Enterprise,Software,Cloud Analytics Suite,11,0.15,3455.76,1760,1695.76
+ORD-1025,2025-02-25,,Mid-Market,Services,Data Onboarding Pack,2,0.05,1003.2,480,523.2
+ORD-1026,2025-02-14,Europe,Small Business,Hardware,Smart Sensor Hub,12,0.05,2608.32,1740,868.32
+ORD-1027,2025-03-17,Europe,Enterprise,Hardware,Smart Sensor Hub,14,0.05,3501.22,2030,1471.22
+ORD-1028,2025-03-27,North America,Enterprise,Hardware,Edge Gateway Pro,9,0.15,3950.27,2655,1295.27
+ORD-1029,2025-03-01,Europe,Enterprise,Services,Executive Training,6,0.05,2019.94,660,1359.94
+ORD-1030,2025-03-08,North America,Small Business,Software,Cloud Analytics Suite,2,0.0,850.5,320,530.5
+ORD-1031,2025-03-24,Asia Pacific,Small Business,Accessories,USB-C Multiport Hub,13,0.0,987.19,546,441.19
+ORD-1032,2025-03-05,Latin America,Enterprise,Accessories,USB-C Multiport Hub,5,0.15,322.73,210,112.73
+ORD-1033,2025-03-28,Latin America,Small Business,Accessories,Ergonomic Dock Station,13,0.0,1842.75,1066,776.75
+ORD-1034,2025-03-23,Europe,Small Business,Services,Data Onboarding Pack,11,0.05,6348.38,2640,3708.38
+ORD-1035,2025-03-15,North America,Enterprise,Accessories,USB-C Multiport Hub,2,0.05,144.28,84,60.28
+ORD-1036,2025-03-01,Europe,Enterprise,Hardware,Edge Gateway Pro,2,0.0,1032.75,590,442.75
+ORD-1037,2025-03-08,Latin America,Mid-Market,Software,Enterprise BI License,2,0.15,1463.06,580,883.06
+ORD-1038,2025-03-08,Asia Pacific,Enterprise,Services,Data Onboarding Pack,9,0.0,5467.5,2160,3307.5
+ORD-1039,2025-03-24,North America,Mid-Market,Accessories,USB-C Multiport Hub,13,0.1,888.47,546,342.47
+ORD-1040,2025-04-07,North America,Mid-Market,Software,Enterprise BI License,6,0.1,4666.5,1740,2926.5
+ORD-1041,2025-04-14,Asia Pacific,Enterprise,Accessories,USB-C Multiport Hub,11,0.0,838.75,462,376.75
+ORD-1042,2025-04-02,Asia Pacific,Enterprise,Accessories,Ergonomic Dock Station,4,0.0,569.33,328,241.33
+ORD-1043,2025-04-07,North America,Enterprise,Accessories,USB-C Multiport Hub,5,0.1,343.12,210,133.12
+ORD-1044,2025-04-08,Europe,Small Business,Software,Enterprise BI License,2,0.0,1728.33,580,1148.33
+ORD-1045,2025-04-21,Latin America,Enterprise,Software,Cloud Analytics Suite,3,0.1,1152.9,480,672.9
+ORD-1046,2025-04-16,North America,Mid-Market,Accessories,USB-C Multiport Hub,1,0.0,76.25,42,34.25
+ORD-1047,2025-04-13,Latin America,Mid-Market,Software,Cloud Analytics Suite,13,0.1,4995.9,2080,2915.9
+ORD-1048,2025-04-10,Asia Pacific,Small Business,Accessories,Ergonomic Dock Station,13,0.15,1572.78,1066,506.78
+ORD-1049,2025-04-22,North America,Mid-Market,Accessories,USB-C Multiport Hub,4,0.0,305.0,168,137.0
+ORD-1050,2025-04-19,Asia Pacific,Enterprise,Software,Cloud Analytics Suite,1,0.15,362.95,160,202.95
+ORD-1051,2025-04-16,North America,Small Business,Hardware,Smart Sensor Hub,2,0.0,528.67,290,238.67
+ORD-1052,2025-04-03,Asia Pacific,Enterprise,Software,Enterprise BI License,7,0.0,6049.17,2030,4019.17
+ORD-1053,2025-05-19,Europe,Enterprise,Hardware,Edge Gateway Pro,10,0.0,5206.25,2950,2256.25
+ORD-1054,2025-05-14,Latin America,Enterprise,Services,Executive Training,11,0.05,3733.7,1210,2523.7
+ORD-1055,2025-05-08,Europe,Small Business,Services,Data Onboarding Pack,11,0.05,6400.62,2640,3760.62
+ORD-1056,2025-05-15,Latin America,Enterprise,Services,Executive Training,1,0.1,321.56,110,211.56
+ORD-1057,2025-05-20,North America,Enterprise,Software,Enterprise BI License,9,0.05,7418.91,2610,4808.91
+ORD-1058,2025-05-05,Latin America,Enterprise,Services,Executive Training,6,0.05,2036.56,660,1376.56
+ORD-1059,2025-05-06,Asia Pacific,Small Business,Accessories,USB-C Multiport Hub,5,0.15,325.39,210,115.39
+ORD-1060,2025-05-26,Asia Pacific,Small Business,Software,Cloud Analytics Suite,5,0.0,2143.75,800,1343.75
+ORD-1061,2025-05-05,North America,Enterprise,Services,Data Onboarding Pack,12,0.15,6247.5,2880,3367.5
+ORD-1062,2025-05-05,North America,Enterprise,Services,Data Onboarding Pack,12,0.05,6982.5,2880,4102.5
+ORD-1063,2025-05-07,Europe,Mid-Market,Services,Data Onboarding Pack,14,0.0,8575.0,3360,5215.0
+ORD-1064,2025-05-03,Asia Pacific,Enterprise,Accessories,Ergonomic Dock Station,1,0.05,135.77,82,53.77
+ORD-1065,2025-05-25,Europe,Mid-Market,Hardware,Smart Sensor Hub,3,0.1,716.62,435,281.62
+ORD-1066,2025-06-18,Europe,Enterprise,Accessories,Ergonomic Dock Station,2,0.0,287.0,164,123.0
+ORD-1067,2025-06-18,Asia Pacific,Small Business,Software,Cloud Analytics Suite,9,0.0,3874.5,1440,2434.5
+ORD-1068,2025-06-14,North America,Mid-Market,Hardware,Smart Sensor Hub,13,0.0,3464.5,1885,1579.5
+ORD-1069,2025-06-12,Asia Pacific,Small Business,Hardware,Edge Gateway Pro,2,0.05,993.22,590,403.22
+ORD-1070,2025-06-25,Latin America,Small Business,Accessories,Ergonomic Dock Station,3,0.0,430.5,246,184.5
+ORD-1071,2025-06-28,Latin America,Enterprise,Hardware,Smart Sensor Hub,7,0.0,1865.5,1015,850.5
+ORD-1072,2025-06-06,Asia Pacific,Mid-Market,Services,Executive Training,13,0.0,4663.75,1430,3233.75
+ORD-1073,2025-06-09,Asia Pacific,Enterprise,Hardware,Smart Sensor Hub,7,0.0,1865.5,1015,850.5
+ORD-1074,2025-06-28,North America,Mid-Market,Accessories,USB-C Multiport Hub,6,0.05,438.19,252,186.19
+ORD-1075,2025-06-27,North America,Small Business,Hardware,Edge Gateway Pro,4,0.1,1881.9,1180,701.9
+ORD-1076,2025-06-11,Asia Pacific,Mid-Market,Services,Data Onboarding Pack,6,0.15,3136.5,1440,1696.5
+ORD-1077,2025-06-13,Latin America,Enterprise,Services,Executive Training,5,0.0,1793.75,550,1243.75
+ORD-1078,2025-06-19,North America,Small Business,Services,Data Onboarding Pack,7,0.05,4089.75,1680,
+ORD-1079,2025-07-24,Europe,Small Business,Services,Executive Training,2,0.1,648.38,220,428.38
+ORD-1080,2025-07-19,North America,Small Business,Hardware,Edge Gateway Pro,7,0.0,3674.12,2065,1609.12
+ORD-1081,2025-07-17,North America,Enterprise,Hardware,Edge Gateway Pro,11,0.05,5484.94,3245,2239.94
+ORD-1082,2025-07-20,Asia Pacific,Enterprise,Services,Executive Training,12,0.05,4106.38,1320,2786.38
+ORD-1083,2025-07-17,Asia Pacific,Mid-Market,Services,Data Onboarding Pack,7,0.05,4106.38,1680,2426.38
+ORD-1084,2025-07-18,North America,Small Business,Hardware,Smart Sensor Hub,7,0.0,1873.08,1015,858.08
+ORD-1085,2025-07-20,Europe,Enterprise,Services,Data Onboarding Pack,5,0.05,2933.12,1200,1733.12
+ORD-1086,2025-07-07,Asia Pacific,Small Business,Accessories,Ergonomic Dock Station,11,0.05,1505.67,902,603.67
+ORD-1087,2025-07-15,Europe,Enterprise,Accessories,USB-C Multiport Hub,9,0.1,625.22,378,247.22
+ORD-1088,2025-07-26,Europe,Mid-Market,Hardware,Smart Sensor Hub,9,0.15,2047.01,1305,742.01
+ORD-1089,2025-07-11,Asia Pacific,Enterprise,Software,Enterprise BI License,11,0.05,9141.57,3190,5951.57
+ORD-1090,2025-07-08,North America,Enterprise,Hardware,Edge Gateway Pro,4,0.1,1889.55,1180,709.55
+ORD-1091,2025-07-20,Europe,Small Business,Software,Enterprise BI License,10,0.0,8747.92,2900,5847.92
+ORD-1092,2025-08-23,Europe,Enterprise,Accessories,Ergonomic Dock Station,3,0.0,434.0,246,188.0
+ORD-1093,2025-08-25,Asia Pacific,Enterprise,Software,Enterprise BI License,3,0.15,2239.75,870,1369.75
+ORD-1094,2025-08-15,Europe,Enterprise,Software,Cloud Analytics Suite,8,0.0,3472.0,1280,2192.0
+ORD-1095,2025-08-26,Asia Pacific,Small Business,Accessories,USB-C Multiport Hub,10,0.05,736.25,420,316.25
+ORD-1096,2025-08-25,Europe,Small Business,Accessories,USB-C Multiport Hub,9,0.1,627.75,378,249.75
+ORD-1097,2025-08-27,Latin America,Small Business,Accessories,USB-C Multiport Hub,14,0.1,976.5,588,388.5
+ORD-1098,2025-08-15,Asia Pacific,Small Business,Services,Data Onboarding Pack,5,0.15,2635.0,1200,1435.0
+ORD-1099,2025-08-16,North America,Enterprise,Hardware,Edge Gateway Pro,12,0.05,6007.8,3540,2467.8
+ORD-1100,2025-08-08,North America,Small Business,Services,Data Onboarding Pack,2,0.0,1240.0,480,760.0
+ORD-1101,2025-08-05,Europe,Enterprise,Hardware,Edge Gateway Pro,12,0.0,6324.0,3540,2784.0
+ORD-1102,2025-08-03,Europe,Small Business,Accessories,Ergonomic Dock Station,8,0.1,1041.6,656,385.6
+ORD-1103,2025-08-02,Asia Pacific,Mid-Market,Hardware,Edge Gateway Pro,13,0.15,5823.35,3835,1988.35
+ORD-1104,2025-08-23,Asia Pacific,Small Business,Software,Cloud Analytics Suite,7,0.1,2734.2,1120,1614.2
+ORD-1105,2025-09-01,North America,Mid-Market,Services,Executive Training,14,0.1,4575.38,1540,3035.38
+ORD-1106,2025-09-18,Europe,Mid-Market,Hardware,Edge Gateway Pro,7,0.1,3333.49,2065,1268.49
+ORD-1107,2025-09-01,North America,Small Business,Accessories,Ergonomic Dock Station,13,0.1,1699.43,1066,633.43
+ORD-1108,2025-09-24,Asia Pacific,Enterprise,Hardware,Smart Sensor Hub,10,0.15,2292.88,1450,842.88
+ORD-1109,2025-09-01,Europe,Small Business,Accessories,Ergonomic Dock Station,1,0.0,145.25,82,63.25
+ORD-1110,2025-09-21,North America,Mid-Market,Accessories,Ergonomic Dock Station,3,0.0,435.75,246,189.75
+ORD-1111,2025-09-09,North America,Mid-Market,Accessories,Ergonomic Dock Station,6,0.05,827.93,492,335.93
+ORD-1112,2025-09-25,North America,Mid-Market,Accessories,Ergonomic Dock Station,5,0.0,726.25,410,316.25
+ORD-1113,2025-09-16,Asia Pacific,Enterprise,Software,Cloud Analytics Suite,6,0.0,2614.5,960,1654.5
+ORD-1114,2025-09-21,Asia Pacific,Small Business,Software,Enterprise BI License,1,0.0,881.88,290,591.88
+ORD-1115,2025-09-08,Asia Pacific,Small Business,Hardware,Edge Gateway Pro,3,0.0,1587.38,885,702.38
+ORD-1116,2025-09-05,Asia Pacific,Small Business,Accessories,USB-C Multiport Hub,4,0.1,280.12,168,112.12
+ORD-1117,2025-09-23,Asia Pacific,Enterprise,Services,Data Onboarding Pack,10,0.15,5291.25,2400,2891.25
+ORD-1118,2025-10-24,Asia Pacific,Enterprise,Software,Enterprise BI License,5,0.0,5440.0,1450,3990.0
+ORD-1119,2025-10-19,Latin America,Small Business,Software,Cloud Analytics Suite,11,0.1,5322.24,1760,3562.24
+ORD-1120,2025-10-13,North America,Small Business,Hardware,Edge Gateway Pro,14,0.0,9139.2,4130,5009.2
+ORD-1121,2025-10-04,Asia Pacific,Small Business,Services,Data Onboarding Pack,45,0.0,38250.0,13050.0,25200.0
+ORD-1122,2025-10-26,North America,Mid-Market,Software,Cloud Analytics Suite,11,0.05,5617.92,1760,3857.92
+ORD-1123,2025-10-03,North America,Mid-Market,Services,Executive Training,14,0.1,5644.8,1540,4104.8
+ORD-1124,2025-10-04,Latin America,Small Business,Accessories,Ergonomic Dock Station,14,0.1,2257.92,1148,1109.92
+ORD-1125,2025-10-23,Europe,Small Business,Hardware,Smart Sensor Hub,9,0.05,2845.44,1305,1540.44
+ORD-1126,2025-10-20,Europe,Small Business,Accessories,USB-C Multiport Hub,10,0.05,912.0,420,492.0
+ORD-1127,2025-10-11,Asia Pacific,Enterprise,Hardware,Edge Gateway Pro,5,0.1,2937.6,1475,1462.6
+ORD-1128,2025-10-08,Europe,Small Business,Accessories,USB-C Multiport Hub,7,0.05,638.4,294,344.4
+ORD-1129,2025-10-01,Asia Pacific,Enterprise,Accessories,USB-C Multiport Hub,8,0.0,768.0,336,432.0
+ORD-1130,2025-10-12,North America,Small Business,Services,Data Onboarding Pack,12,0.05,8755.2,2880,5875.2
+ORD-1131,2025-11-18,Europe,Enterprise,Software,Cloud Analytics Suite,2,0.0,1075.2,320,755.2
+ORD-1132,2025-11-24,Europe,Enterprise,Accessories,Ergonomic Dock Station,12,0.1,1935.36,984,951.36
+ORD-1133,2025-11-21,Europe,Enterprise,Accessories,USB-C Multiport Hub,2,0.05,182.4,84,98.4
+ORD-1134,2025-11-08,Asia Pacific,Mid-Market,Accessories,Ergonomic Dock Station,11,0.15,1675.52,902,773.52
+ORD-1135,2025-11-12,Europe,Mid-Market,Accessories,USB-C Multiport Hub,7,0.15,571.2,294,277.2
+ORD-1136,2025-11-11,Asia Pacific,Mid-Market,Services,Executive Training,5,0.05,2128.0,550,1578.0
+ORD-1137,2025-11-08,Asia Pacific,Mid-Market,Software,Enterprise BI License,2,0.15,1849.6,580,1269.6
+ORD-1138,2025-11-25,North America,Small Business,Hardware,Smart Sensor Hub,8,0.05,2529.28,1160,1369.28
+ORD-1139,2025-11-24,Latin America,Enterprise,Services,Data Onboarding Pack,5,0.0,3840.0,1200,2640.0
+ORD-1140,2025-11-12,North America,Small Business,Hardware,Smart Sensor Hub,9,0.0,2995.2,1305,1690.2
+ORD-1141,2025-11-09,Latin America,Small Business,Software,Cloud Analytics Suite,5,0.0,2688.0,800,1888.0
+ORD-1142,2025-11-21,North America,Enterprise,Accessories,USB-C Multiport Hub,10,0.05,912.0,420,492.0
+ORD-1143,2025-11-16,Europe,Enterprise,Accessories,USB-C Multiport Hub,1,0.05,91.2,42,49.2
+ORD-1144,2025-12-28,North America,Enterprise,Accessories,USB-C Multiport Hub,7,0.1,604.8,294,310.8
+ORD-1145,2025-12-03,North America,Small Business,Software,Cloud Analytics Suite,5,0.0,2688.0,800,1888.0
+ORD-1146,2025-12-08,Europe,Mid-Market,Software,Enterprise BI License,10,0.15,9248.0,2900,6348.0
+ORD-1147,2025-12-26,Asia Pacific,Mid-Market,Hardware,Edge Gateway Pro,8,0.1,4700.16,2360,2340.16
+ORD-1148,2025-12-10,North America,Small Business,Accessories,Ergonomic Dock Station,1,0.15,152.32,82,70.32
+ORD-1149,2025-12-24,Latin America,Enterprise,Software,Enterprise BI License,11,0.0,11968.0,3190,8778.0
+ORD-1150,2025-12-09,North America,Enterprise,Software,Enterprise BI License,9,0.0,9792.0,2610,7182.0
+ORD-1151,2025-12-06,Europe,Small Business,Software,Cloud Analytics Suite,10,0.1,4838.4,1600,3238.4
+ORD-1152,2025-12-10,North America,Small Business,Software,Cloud Analytics Suite,5,0.1,2419.2,800,1619.2
+ORD-1153,2025-12-03,Latin America,Small Business,Hardware,Edge Gateway Pro,10,0.0,6528.0,2950,3578.0
+ORD-1154,2025-12-14,Europe,Small Business,Software,Enterprise BI License,3,0.05,3100.8,870,2230.8
+ORD-1155,2025-12-27,North America,Enterprise,Hardware,Smart Sensor Hub,13,0.05,4110.08,1885,2225.08
+ORD-1156,2025-12-20,Europe,Mid-Market,Services,Data Onboarding Pack,12,0.05,8755.2,2880,5875.2
+ORD-1011,2025-01-22,Asia Pacific,Enterprise,Hardware,Edge Gateway Pro,14,0.0,6283.2,4130,2153.2
+ORD-1043,2025-04-07,North America,Enterprise,Accessories,USB-C Multiport Hub,5,0.1,343.12,210,133.12
