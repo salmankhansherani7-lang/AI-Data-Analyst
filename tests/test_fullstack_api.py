@@ -75,6 +75,8 @@ def test_end_to_end_fastapi_workflow(tmp_path, monkeypatch):
     monkeypatch.setattr(db, "DB_PATH", test_db)
     monkeypatch.setattr(db, "UPLOADS_DIR", test_uploads)
     import backend.main as main_mod
+    import modules.ai_assistant as ai_mod
+
     monkeypatch.setattr(main_mod, "UPLOADS_DIR", test_uploads)
     # Use clean wrapper calls with monkeypatched DB_PATH
     orig_save = db.save_dataset_record
@@ -109,6 +111,7 @@ def test_end_to_end_fastapi_workflow(tmp_path, monkeypatch):
     monkeypatch.setattr(db, "UPLOADS_DIR", test_uploads)
     monkeypatch.setattr(main_mod, "UPLOADS_DIR", test_uploads)
     monkeypatch.setattr(main_mod, "_get_api_key", lambda override=None: override or "")
+    monkeypatch.setattr(ai_mod, "get_configured_api_key", lambda override=None: override or "")
 
     client = TestClient(app)
 
