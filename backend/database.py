@@ -5,9 +5,10 @@ from __future__ import annotations
 import json
 import sqlite3
 import uuid
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 from modules.config import DB_PATH, DEFAULT_GEMINI_MODEL, UPLOADS_DIR, ensure_runtime_dirs
 
@@ -16,11 +17,19 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
 
-def _get_conn(db_path: Path = DB_PATH) -> sqlite3.Connection:
+@contextmanager
+def _get_conn(db_path: Path = DB_PATH) -> Iterator[sqlite3.Connection]:
     ensure_runtime_dirs()
     conn = sqlite3.connect(str(db_path), check_same_thread=False)
     conn.row_factory = sqlite3.Row
-    return conn
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
 
 
 def init_db(db_path: Path = DB_PATH) -> None:
