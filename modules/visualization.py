@@ -1,4 +1,4 @@
-"""Interactive Plotly visualization engine with column validation and PDF chart rendering."""
+"""Interactive 12-type Plotly visualization engine with server-side PNG/SVG rendering."""
 
 from __future__ import annotations
 
@@ -12,28 +12,34 @@ import numpy as np
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
+from scipy.stats import gaussian_kde
 
 from modules.file_handler import classify_column_types
 
 SAAS_PALETTE = [
-    "#2563EB",
-    "#0EA5E9",
-    "#10B981",
-    "#8B5CF6",
-    "#F59E0B",
-    "#EC4899",
-    "#14B8A6",
-    "#6366F1",
+    "#3765E8",  # Primary Blue
+    "#7955D9",  # Purple
+    "#35B6B1",  # Teal
+    "#21A67A",  # Green
+    "#F59E0B",  # Amber
+    "#EC4899",  # Pink
+    "#6366F1",  # Indigo
+    "#0EA5E9",  # Sky
 ]
 
 CHART_TYPES = [
-    "Bar Chart",
     "Line Chart",
+    "Bar Chart",
+    "Horizontal Bar Chart",
     "Pie Chart",
+    "Donut Chart",
     "Scatter Plot",
     "Histogram",
     "Box Plot",
-    "Correlation Heatmap",
+    "Area Chart",
+    "Heatmap",
+    "Correlation Matrix",
+    "Distribution Plot",
 ]
 
 MAX_PLOT_POINTS = 10_000
@@ -46,23 +52,23 @@ def validate_chart_selection(
     y_col: str | None = None,
     color_col: str | None = None,
 ) -> tuple[bool, str]:
-    """Validate column compatibility before building a Plotly chart."""
-    if df.empty:
+    """Validate column compatibility before building a chart."""
+    if df is None or df.empty:
         return False, "No dataset rows are available to visualize."
 
     col_types = classify_column_types(df)
     numeric_set = set(col_types["numeric"])
 
-    if chart_type == "Correlation Heatmap":
+    if chart_type == "Correlation Matrix":
         if len(col_types["numeric"]) < 2:
-            return False, "Correlation Heatmap requires at least 2 numeric columns."
+            return False, "Correlation Matrix requires at least 2 numeric columns."
         return True, "Valid."
 
-    if chart_type == "Histogram":
+    if chart_type in {"Histogram", "Distribution Plot"}:
         if not x_col or x_col not in df.columns:
-            return False, "Please select a valid column for Histogram."
+            return False, f"Please select a valid numeric column for {chart_type}."
         if x_col not in numeric_set:
-            return False, f"Histogram requires a numeric column. '{x_col}' is not numeric."
+            return False, f"{chart_type} requires a numeric column. '{x_col}' is not numeric."
         return True, "Valid."
 
     if chart_type == "Box Plot":
@@ -79,14 +85,19 @@ def validate_chart_selection(
             return False, "Scatter Plot requires both X and Y columns to be numeric."
         return True, "Valid."
 
-    if chart_type == "Pie Chart":
-        if not x_col or x_col not in df.columns:
-            return False, "Pie Chart requires a category column."
-        if y_col and y_col != "(Row Count)" and y_col not in numeric_set:
-            return False, f"Pie Chart values column '{y_col}' must be numeric."
+    if chart_type == "Heatmap":
+        if not x_col or not y_col or x_col not in df.columns or y_col not in df.columns:
+            return False, "Heatmap requires both X and Y columns."
         return True, "Valid."
 
-    if chart_type in {"Bar Chart", "Line Chart"}:
+    if chart_type in {"Pie Chart", "Donut Chart"}:
+        if not x_col or x_col not in df.columns:
+            return False, f"{chart_type} requires a category column."
+        if y_col and y_col != "(Row Count)" and y_col not in numeric_set:
+            return False, f"{chart_type} values column '{y_col}' must be numeric."
+        return True, "Valid."
+
+    if chart_type in {"Bar Chart", "Horizontal Bar Chart", "Line Chart", "Area Chart"}:
         if not x_col or x_col not in df.columns:
             return False, f"{chart_type} requires a valid X-axis column."
         if y_col and y_col != "(Row Count)" and y_col not in numeric_set:
@@ -106,6 +117,8 @@ def build_plotly_chart(
     top_n: int = 15,
     title: str | None = None,
     theme_mode: str = "light",
+    x_label: str | None = None,
+    y_label: str | None = None,
 ) -> tuple[go.Figure | None, str | None]:
     """Generate a themed interactive Plotly chart after validation."""
     ok, msg = validate_chart_selection(df, chart_type, x_col, y_col, color_col)
@@ -116,18 +129,22 @@ def build_plotly_chart(
     is_dark = theme_mode == "dark"
     template = "plotly_dark" if is_dark else "plotly_white"
     paper_bg = "rgba(0,0,0,0)"
-    plot_bg = "rgba(15, 23, 42, 0.35)" if is_dark else "rgba(248, 250, 252, 0.65)"
-    font_color = "#E2E8F0" if is_dark else "#0F172A"
-
+    plot_bg = "rgba(15, 23, 42, 0.25)" if is_dark else "#FFFFFF"
+    grid_color = "rgba(148, 163, 184, 0.16)" if is_dark else "#E8EDF4"
+    font_color = "#F1F5F9" if is_dark else "#17243A"
     plot_df = df if len(df) <= MAX_PLOT_POINTS else df.sample(MAX_PLOT_POINTS, random_state=42)
 
     try:
         if chart_type == "Bar Chart":
-            fig = _build_bar_chart(df, x_col, y_col, color_arg, aggregation, top_n, title)
+            fig = _build_bar_chart(df, x_col, y_col, color_arg, aggregation, top_n, title, horizontal=False)
+        elif chart_type == "Horizontal Bar Chart":
+            fig = _build_bar_chart(df, x_col, y_col, color_arg, aggregation, top_n, title, horizontal=True)
         elif chart_type == "Line Chart":
-            fig = _build_line_chart(df, x_col, y_col, color_arg, aggregation, title)
-        elif chart_type == "Pie Chart":
-            fig = _build_pie_chart(df, x_col, y_col, aggregation, top_n, title)
+            fig = _build_line_chart(df, x_col, y_col, color_arg, aggregation, title, area=False)
+        elif chart_type == "Area Chart":
+            fig = _build_line_chart(df, x_col, y_col, color_arg, aggregation, title, area=True)
+        elif chart_type in {"Pie Chart", "Donut Chart"}:
+            fig = _build_pie_chart(df, x_col, y_col, aggregation, top_n, title, hole=0.55 if chart_type == "Donut Chart" else 0.0)
         elif chart_type == "Scatter Plot":
             fig = px.scatter(
                 plot_df,
@@ -136,18 +153,20 @@ def build_plotly_chart(
                 color=color_arg,
                 color_discrete_sequence=SAAS_PALETTE,
                 title=title or f"{y_col} vs {x_col}",
-                opacity=0.82,
+                opacity=0.84,
             )
+            fig.update_traces(marker=dict(size=8, line=dict(width=0.6, color="#FFFFFF")))
         elif chart_type == "Histogram":
             fig = px.histogram(
                 plot_df,
                 x=x_col,
                 color=color_arg,
-                nbins=30,
+                nbins=28,
                 color_discrete_sequence=SAAS_PALETTE,
-                title=title or f"Distribution of {x_col}",
-                marginal="box",
+                title=title or f"Histogram of {x_col}",
             )
+        elif chart_type == "Distribution Plot":
+            fig = _build_distribution_plot(plot_df, x_col, title)
         elif chart_type == "Box Plot":
             fig = px.box(
                 plot_df,
@@ -155,9 +174,11 @@ def build_plotly_chart(
                 y=y_col,
                 color=color_arg,
                 color_discrete_sequence=SAAS_PALETTE,
-                title=title or (f"{y_col} Spread by {x_col}" if x_col and x_col != "None" else f"Spread & Outliers of {y_col}"),
+                title=title or (f"{y_col} by {x_col}" if x_col and x_col != "None" else f"Distribution & Outliers of {y_col}"),
             )
-        elif chart_type == "Correlation Heatmap":
+        elif chart_type == "Heatmap":
+            fig = _build_2d_heatmap(df, x_col, y_col, title)
+        elif chart_type in {"Correlation Matrix", "Correlation Heatmap"}:
             col_types = classify_column_types(df)
             num_cols = col_types["numeric"][:18]
             corr = df[num_cols].apply(pd.to_numeric, errors="coerce").corr().round(2)
@@ -165,10 +186,10 @@ def build_plotly_chart(
                 corr,
                 text_auto=True,
                 aspect="auto",
-                color_continuous_scale="RdBu_r",
+                color_continuous_scale=[[0.0, "#7955D9"], [0.5, "#F6F8FC"], [1.0, "#3765E8"]],
                 zmin=-1,
                 zmax=1,
-                title=title or "Numeric Feature Correlation Heatmap",
+                title=title or "Correlation Matrix",
             )
         else:
             return None, f"Unsupported chart type '{chart_type}'."
@@ -177,15 +198,286 @@ def build_plotly_chart(
             template=template,
             paper_bgcolor=paper_bg,
             plot_bgcolor=plot_bg,
-            font=dict(family="Inter, Segoe UI, sans-serif", color=font_color, size=13),
-            title=dict(font=dict(size=17, color=font_color), x=0.01),
-            margin=dict(l=40, r=24, t=56, b=44),
+            font=dict(family="Inter, Segoe UI, sans-serif", color=font_color, size=12),
+            title=dict(font=dict(size=16, color=font_color), x=0.01),
+            margin=dict(l=46, r=24, t=54, b=46),
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
             hovermode="closest",
+            xaxis=dict(gridcolor=grid_color, zerolinecolor=grid_color),
+            yaxis=dict(gridcolor=grid_color, zerolinecolor=grid_color),
         )
+        if x_label:
+            fig.update_xaxes(title_text=x_label)
+        if y_label:
+            fig.update_yaxes(title_text=y_label)
         return fig, None
     except Exception as exc:
         return None, f"Could not generate {chart_type}: {exc}"
+
+
+def build_chart_payload(
+    df: pd.DataFrame,
+    chart_type: str,
+    x_col: str | None = None,
+    y_col: str | None = None,
+    color_col: str | None = None,
+    aggregation: str = "sum",
+    top_n: int = 15,
+    title: str | None = None,
+    theme_mode: str = "light",
+    x_label: str | None = None,
+    y_label: str | None = None,
+) -> tuple[dict[str, Any] | None, str | None]:
+    """Return JSON-serializable Plotly figure dict + underlying aggregated data rows for CSV export."""
+    fig, err = build_plotly_chart(
+        df=df,
+        chart_type=chart_type,
+        x_col=x_col,
+        y_col=y_col,
+        color_col=color_col,
+        aggregation=aggregation,
+        top_n=top_n,
+        title=title,
+        theme_mode=theme_mode,
+        x_label=x_label,
+        y_label=y_label,
+    )
+    if err or fig is None:
+        return None, err
+
+    chart_df = extract_chart_dataframe(df, chart_type, x_col, y_col, color_col, aggregation, top_n)
+    fig_dict = fig.to_plotly_json()
+    return {
+        "figure": _sanitize_json_numbers(fig_dict),
+        "data_rows": chart_df.fillna("").to_dict(orient="records"),
+        "config": {
+            "chart_type": chart_type,
+            "x_col": x_col,
+            "y_col": y_col,
+            "color_col": color_col,
+            "aggregation": aggregation,
+            "top_n": top_n,
+            "title": title or fig_dict.get("layout", {}).get("title", {}).get("text", chart_type),
+        },
+    }, None
+
+
+def extract_chart_dataframe(
+    df: pd.DataFrame,
+    chart_type: str,
+    x_col: str | None = None,
+    y_col: str | None = None,
+    color_col: str | None = None,
+    aggregation: str = "sum",
+    top_n: int = 15,
+) -> pd.DataFrame:
+    """Return the exact tabular dataset backing a chart for CSV downloads."""
+    color_arg = color_col if color_col and color_col != "None" and color_col in df.columns else None
+    if chart_type in {"Correlation Matrix", "Correlation Heatmap"}:
+        col_types = classify_column_types(df)
+        num_cols = col_types["numeric"][:18]
+        return df[num_cols].apply(pd.to_numeric, errors="coerce").corr().round(3).reset_index()
+    if chart_type in {"Bar Chart", "Horizontal Bar Chart", "Pie Chart", "Donut Chart"} and x_col:
+        group_cols = [x_col] + ([color_arg] if color_arg and color_arg != x_col and chart_type not in {"Pie Chart", "Donut Chart"} else [])
+        grouped, val_col = _aggregate_frame(df, group_cols, y_col, aggregation)
+        return grouped.sort_values(by=val_col, ascending=False).head(top_n)
+    if chart_type in {"Line Chart", "Area Chart"} and x_col:
+        group_cols = [x_col] + ([color_arg] if color_arg and color_arg != x_col else [])
+        grouped, _ = _aggregate_frame(df, group_cols, y_col, aggregation)
+        return grouped.sort_values(by=x_col)
+    if chart_type == "Heatmap" and x_col and y_col:
+        return pd.crosstab(df[x_col].astype(str), df[y_col].astype(str)).reset_index()
+    cols = [c for c in (x_col, y_col, color_arg) if c and c != "(Row Count)" and c in df.columns]
+    return df[list(dict.fromkeys(cols))].head(500) if cols else df.head(500)
+
+
+def render_chart_image_bytes(
+    df: pd.DataFrame,
+    chart_type: str,
+    x_col: str | None = None,
+    y_col: str | None = None,
+    color_col: str | None = None,
+    aggregation: str = "sum",
+    top_n: int = 12,
+    title: str | None = None,
+    fmt: str = "png",
+) -> bytes:
+    """Render any of the 12 chart types cleanly to PNG or SVG bytes via Matplotlib."""
+    ok, msg = validate_chart_selection(df, chart_type, x_col, y_col, color_col)
+    if not ok:
+        raise ValueError(msg)
+
+    fig, ax = plt.subplots(figsize=(8.0, 4.3), dpi=180)
+    fig.patch.set_facecolor("#FFFFFF")
+    ax.set_facecolor("#FFFFFF")
+
+    try:
+        if chart_type in {"Bar Chart", "Horizontal Bar Chart"}:
+            grouped, val_col = _aggregate_frame(df, [x_col], y_col, aggregation)
+            grouped = grouped.sort_values(by=val_col, ascending=False).head(top_n)
+            labels = grouped[x_col].astype(str).tolist()
+            vals = grouped[val_col].to_numpy(dtype=float)
+            if chart_type == "Horizontal Bar Chart":
+                ax.barh(labels[::-1], vals[::-1], color="#3765E8", height=0.62)
+                ax.set_xlabel(val_col)
+            else:
+                ax.bar(labels, vals, color="#3765E8", width=0.58)
+                ax.set_ylabel(val_col)
+                plt.xticks(rotation=25, ha="right", fontsize=8)
+            ax.set_title(title or f"{val_col} by {x_col}", fontsize=12, fontweight="bold", color="#17243A")
+
+        elif chart_type in {"Line Chart", "Area Chart"}:
+            temp = df.copy()
+            col_types = classify_column_types(df)
+            if x_col in col_types["datetime"]:
+                temp[x_col] = pd.to_datetime(temp[x_col], errors="coerce", format="mixed")
+                temp = temp.dropna(subset=[x_col])
+            grouped, val_col = _aggregate_frame(temp, [x_col], y_col, aggregation)
+            grouped = grouped.sort_values(by=x_col)
+            x_vals = grouped[x_col].astype(str).tolist()
+            y_vals = grouped[val_col].to_numpy(dtype=float)
+            ax.plot(range(len(x_vals)), y_vals, marker="o", linewidth=2.4, color="#3765E8")
+            if chart_type == "Area Chart":
+                ax.fill_between(range(len(x_vals)), y_vals, alpha=0.18, color="#3765E8")
+            step = max(1, len(x_vals) // 10)
+            ax.set_xticks(range(0, len(x_vals), step))
+            ax.set_xticklabels([x_vals[i] for i in range(0, len(x_vals), step)], rotation=25, ha="right", fontsize=8)
+            ax.set_ylabel(val_col)
+            ax.set_title(title or f"{val_col} over {x_col}", fontsize=12, fontweight="bold", color="#17243A")
+
+        elif chart_type in {"Pie Chart", "Donut Chart"}:
+            grouped, val_col = _aggregate_frame(df, [x_col], y_col, aggregation)
+            grouped = grouped[grouped[val_col] > 0].sort_values(by=val_col, ascending=False).head(8)
+            wedge_props = {"width": 0.44, "edgecolor": "white"} if chart_type == "Donut Chart" else {"edgecolor": "white"}
+            ax.pie(
+                grouped[val_col],
+                labels=grouped[x_col].astype(str),
+                autopct="%1.1f%%",
+                colors=SAAS_PALETTE[: len(grouped)],
+                wedgeprops=wedge_props,
+                textprops={"fontsize": 8.5, "color": "#17243A"},
+            )
+            ax.set_title(title or f"{val_col} Share by {x_col}", fontsize=12, fontweight="bold", color="#17243A")
+
+        elif chart_type == "Scatter Plot":
+            sample = df[[x_col, y_col]].apply(pd.to_numeric, errors="coerce").dropna().head(3000)
+            ax.scatter(sample[x_col], sample[y_col], color="#3765E8", alpha=0.72, s=36, edgecolors="white", linewidths=0.5)
+            ax.set_xlabel(x_col)
+            ax.set_ylabel(y_col)
+            ax.set_title(title or f"{y_col} vs {x_col}", fontsize=12, fontweight="bold", color="#17243A")
+
+        elif chart_type in {"Histogram", "Distribution Plot"}:
+            vals = pd.to_numeric(df[x_col], errors="coerce").dropna()
+            ax.hist(vals, bins=25, density=(chart_type == "Distribution Plot"), color="#7955D9", alpha=0.78, edgecolor="white")
+            if chart_type == "Distribution Plot" and len(vals) >= 5 and vals.nunique() > 1:
+                xs = np.linspace(float(vals.min()), float(vals.max()), 200)
+                kde = gaussian_kde(vals)
+                ax.plot(xs, kde(xs), color="#3765E8", linewidth=2.2)
+            ax.set_xlabel(x_col)
+            ax.set_title(title or f"{chart_type}: {x_col}", fontsize=12, fontweight="bold", color="#17243A")
+
+        elif chart_type == "Box Plot":
+            if x_col and x_col != "None" and x_col in df.columns:
+                top_groups = df[x_col].astype(str).value_counts().head(8).index.tolist()
+                data = [pd.to_numeric(df[df[x_col].astype(str) == g][y_col], errors="coerce").dropna().to_numpy() for g in top_groups]
+                ax.boxplot(data, tick_labels=top_groups, patch_artist=True)
+                plt.xticks(rotation=20, ha="right", fontsize=8)
+            else:
+                vals = pd.to_numeric(df[y_col], errors="coerce").dropna().to_numpy()
+                ax.boxplot(vals, patch_artist=True)
+            ax.set_ylabel(y_col)
+            ax.set_title(title or f"Box Plot of {y_col}", fontsize=12, fontweight="bold", color="#17243A")
+
+        elif chart_type in {"Correlation Matrix", "Correlation Heatmap"}:
+            col_types = classify_column_types(df)
+            num_cols = col_types["numeric"][:10]
+            corr = df[num_cols].apply(pd.to_numeric, errors="coerce").corr().round(2)
+            im = ax.imshow(corr.values, cmap="coolwarm", vmin=-1, vmax=1, aspect="auto")
+            fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
+            ax.set_xticks(range(len(corr.columns)))
+            ax.set_yticks(range(len(corr.index)))
+            ax.set_xticklabels(corr.columns, rotation=30, ha="right", fontsize=8)
+            ax.set_yticklabels(corr.index, fontsize=8)
+            for i in range(len(corr.index)):
+                for j in range(len(corr.columns)):
+                    ax.text(j, i, f"{corr.iloc[i, j]:.2f}", ha="center", va="center", fontsize=7.5, color="#17243A")
+            ax.set_title(title or "Correlation Matrix", fontsize=12, fontweight="bold", color="#17243A")
+
+        elif chart_type == "Heatmap":
+            top_x = df[x_col].astype(str).value_counts().head(10).index
+            top_y = df[y_col].astype(str).value_counts().head(10).index
+            sub = df[df[x_col].astype(str).isin(top_x) & df[y_col].astype(str).isin(top_y)]
+            ct = pd.crosstab(sub[y_col].astype(str), sub[x_col].astype(str))
+            im = ax.imshow(ct.values, cmap="Blues", aspect="auto")
+            fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
+            ax.set_xticks(range(len(ct.columns)))
+            ax.set_yticks(range(len(ct.index)))
+            ax.set_xticklabels(ct.columns, rotation=30, ha="right", fontsize=8)
+            ax.set_yticklabels(ct.index, fontsize=8)
+            ax.set_title(title or f"{y_col} vs {x_col} Heatmap", fontsize=12, fontweight="bold", color="#17243A")
+
+        ax.grid(axis="y", linestyle="--", alpha=0.35, color="#CBD5E1")
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        plt.tight_layout()
+
+        buf = io.BytesIO()
+        out_fmt = "svg" if fmt.lower() == "svg" else "png"
+        fig.savefig(buf, format=out_fmt, bbox_inches="tight")
+        return buf.getvalue()
+    finally:
+        plt.close(fig)
+
+
+def generate_summary_chart_images(df: pd.DataFrame) -> list[tuple[str, bytes]]:
+    """Render up to 2 crisp Matplotlib PNG charts for embedding inside PDF reports."""
+    images: list[tuple[str, bytes]] = []
+    col_types = classify_column_types(df)
+
+    if col_types["datetime"] and col_types["numeric"]:
+        try:
+            png = render_chart_image_bytes(
+                df,
+                "Area Chart",
+                x_col=col_types["datetime"][0],
+                y_col=col_types["numeric"][0],
+                title=f"Trend: {col_types['numeric'][0]} over {col_types['datetime'][0]}",
+            )
+            images.append((f"Trend of {col_types['numeric'][0]}", png))
+        except Exception:
+            pass
+
+    if col_types["categorical"] and col_types["numeric"]:
+        cat_col = next(
+            (c for c in col_types["categorical"] if 2 <= df[c].nunique(dropna=True) <= 25),
+            col_types["categorical"][0],
+        )
+        try:
+            png = render_chart_image_bytes(
+                df,
+                "Bar Chart",
+                x_col=cat_col,
+                y_col=col_types["numeric"][0],
+                top_n=8,
+                title=f"Top {cat_col} by {col_types['numeric'][0]}",
+            )
+            images.append((f"Top {cat_col} by {col_types['numeric'][0]}", png))
+        except Exception:
+            pass
+
+    if len(images) < 2 and col_types["numeric"]:
+        try:
+            png = render_chart_image_bytes(
+                df,
+                "Distribution Plot",
+                x_col=col_types["numeric"][0],
+                title=f"Distribution of {col_types['numeric'][0]}",
+            )
+            images.append((f"Distribution of {col_types['numeric'][0]}", png))
+        except Exception:
+            pass
+
+    return images[:2]
 
 
 def _aggregate_frame(
@@ -214,30 +506,43 @@ def _build_bar_chart(
     aggregation: str,
     top_n: int,
     title: str | None,
+    horizontal: bool = False,
 ) -> go.Figure:
     group_cols = [x_col] + ([color_col] if color_col and color_col != x_col else [])
     grouped, value_col = _aggregate_frame(df, group_cols, y_col, aggregation)
 
-    # Limit high-cardinality categories cleanly
     if not color_col:
         grouped = grouped.sort_values(by=value_col, ascending=False).head(top_n)
     else:
-        top_cats = (
-            grouped.groupby(x_col)[value_col].sum().sort_values(ascending=False).head(top_n).index
-        )
+        top_cats = grouped.groupby(x_col)[value_col].sum().sort_values(ascending=False).head(top_n).index
         grouped = grouped[grouped[x_col].isin(top_cats)]
 
     agg_label = "Count" if value_col == "Count" else aggregation.title()
     chart_title = title or f"{agg_label} of {value_col} by {x_col}"
-    return px.bar(
-        grouped,
-        x=x_col,
-        y=value_col,
-        color=color_col,
-        barmode="group",
-        color_discrete_sequence=SAAS_PALETTE,
-        title=chart_title,
-    )
+    if horizontal:
+        grouped = grouped.sort_values(by=value_col, ascending=True)
+        fig = px.bar(
+            grouped,
+            x=value_col,
+            y=x_col,
+            color=color_col,
+            orientation="h",
+            barmode="group",
+            color_discrete_sequence=SAAS_PALETTE,
+            title=chart_title,
+        )
+    else:
+        fig = px.bar(
+            grouped,
+            x=x_col,
+            y=value_col,
+            color=color_col,
+            barmode="group",
+            color_discrete_sequence=SAAS_PALETTE,
+            title=chart_title,
+        )
+    fig.update_traces(marker_line_width=0)
+    return fig
 
 
 def _build_line_chart(
@@ -247,6 +552,7 @@ def _build_line_chart(
     color_col: str | None,
     aggregation: str,
     title: str | None,
+    area: bool = False,
 ) -> go.Figure:
     temp = df.copy()
     col_types = classify_column_types(df)
@@ -260,6 +566,16 @@ def _build_line_chart(
 
     agg_label = "Count" if value_col == "Count" else aggregation.title()
     chart_title = title or f"{agg_label} of {value_col} over {x_col}"
+    if area:
+        return px.area(
+            grouped,
+            x=x_col,
+            y=value_col,
+            color=color_col,
+            markers=True,
+            color_discrete_sequence=SAAS_PALETTE,
+            title=chart_title,
+        )
     return px.line(
         grouped,
         x=x_col,
@@ -278,6 +594,7 @@ def _build_pie_chart(
     aggregation: str,
     top_n: int,
     title: str | None,
+    hole: float = 0.0,
 ) -> go.Figure:
     grouped, value_col = _aggregate_frame(df, [x_col], y_col, aggregation)
     grouped = grouped[grouped[value_col] > 0].sort_values(by=value_col, ascending=False)
@@ -292,7 +609,7 @@ def _build_pie_chart(
         grouped,
         names=x_col,
         values=value_col,
-        hole=0.42,
+        hole=hole,
         color_discrete_sequence=SAAS_PALETTE,
         title=chart_title,
     )
@@ -300,95 +617,64 @@ def _build_pie_chart(
     return fig
 
 
+def _build_distribution_plot(df: pd.DataFrame, x_col: str, title: str | None) -> go.Figure:
+    vals = pd.to_numeric(df[x_col], errors="coerce").dropna()
+    fig = go.Figure()
+    fig.add_trace(
+        go.Histogram(
+            x=vals,
+            histnorm="probability density",
+            name="Histogram",
+            marker_color="#7955D9",
+            opacity=0.65,
+        )
+    )
+    if len(vals) >= 5 and vals.nunique() > 1:
+        xs = np.linspace(float(vals.min()), float(vals.max()), 180)
+        kde = gaussian_kde(vals)
+        fig.add_trace(
+            go.Scatter(
+                x=xs,
+                y=kde(xs),
+                mode="lines",
+                name="Density Curve",
+                line=dict(color="#3765E8", width=3),
+            )
+        )
+    fig.update_layout(title=title or f"Distribution & Density of {x_col}", barmode="overlay")
+    return fig
+
+
+def _build_2d_heatmap(df: pd.DataFrame, x_col: str, y_col: str, title: str | None) -> go.Figure:
+    top_x = df[x_col].astype(str).value_counts().head(12).index
+    top_y = df[y_col].astype(str).value_counts().head(12).index
+    sub = df[df[x_col].astype(str).isin(top_x) & df[y_col].astype(str).isin(top_y)]
+    ct = pd.crosstab(sub[y_col].astype(str), sub[x_col].astype(str))
+    return px.imshow(
+        ct,
+        text_auto=True,
+        aspect="auto",
+        color_continuous_scale="Blues",
+        title=title or f"Frequency Heatmap: {y_col} vs {x_col}",
+    )
+
+
+def _sanitize_json_numbers(obj: Any) -> Any:
+    if isinstance(obj, dict):
+        return {str(k): _sanitize_json_numbers(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_sanitize_json_numbers(v) for v in obj]
+    if isinstance(obj, np.ndarray):
+        return [_sanitize_json_numbers(v) for v in obj.tolist()]
+    if isinstance(obj, (np.integer,)):
+        return int(obj)
+    if isinstance(obj, (np.floating, float)):
+        return None if (np.isnan(obj) or np.isinf(obj)) else float(obj)
+    if isinstance(obj, pd.Timestamp):
+        return obj.isoformat()
+    return obj
+
+
 def figure_to_html_bytes(fig: go.Figure) -> bytes:
     """Export an interactive Plotly chart as standalone HTML bytes."""
     return fig.to_html(include_plotlyjs="cdn", full_html=True).encode("utf-8")
-
-
-def generate_summary_chart_images(df: pd.DataFrame) -> list[tuple[str, bytes]]:
-    """Render up to 2 crisp Matplotlib PNG charts for embedding inside PDF reports."""
-    images: list[tuple[str, bytes]] = []
-    col_types = classify_column_types(df)
-
-    try:
-        # Chart 1: Time trend or Top Categorical Bar Chart
-        if col_types["datetime"] and col_types["numeric"]:
-            date_col = col_types["datetime"][0]
-            num_col = col_types["numeric"][0]
-            temp = df[[date_col, num_col]].copy()
-            temp[date_col] = pd.to_datetime(temp[date_col], errors="coerce", format="mixed")
-            temp[num_col] = pd.to_numeric(temp[num_col], errors="coerce")
-            temp = temp.dropna()
-            if not temp.empty:
-                temp["_period"] = temp[date_col].dt.to_period("M").astype(str)
-                grouped = temp.groupby("_period")[num_col].sum().sort_index()
-                if len(grouped) >= 2:
-                    fig, ax = plt.subplots(figsize=(7.5, 3.3), dpi=160)
-                    ax.plot(grouped.index, grouped.values, marker="o", linewidth=2.4, color="#2563EB")
-                    ax.fill_between(range(len(grouped)), grouped.values, alpha=0.12, color="#2563EB")
-                    ax.set_title(f"Monthly Trend: {num_col}", fontsize=11, fontweight="bold", color="#0F172A")
-                    ax.set_ylabel(num_col, fontsize=9)
-                    ax.grid(axis="y", linestyle="--", alpha=0.4)
-                    plt.xticks(rotation=35, ha="right", fontsize=8)
-                    plt.tight_layout()
-                    buf = io.BytesIO()
-                    fig.savefig(buf, format="png", bbox_inches="tight")
-                    plt.close(fig)
-                    images.append((f"Monthly Trend of {num_col}", buf.getvalue()))
-
-        if col_types["categorical"] and col_types["numeric"]:
-            cat_col = next(
-                (c for c in col_types["categorical"] if 2 <= df[c].nunique(dropna=True) <= 25),
-                col_types["categorical"][0],
-            )
-            num_col = col_types["numeric"][0]
-            grouped = (
-                df.assign(**{num_col: pd.to_numeric(df[num_col], errors="coerce")})
-                .groupby(cat_col, dropna=True)[num_col]
-                .sum()
-                .sort_values(ascending=False)
-                .head(8)
-            )
-            if not grouped.empty:
-                fig, ax = plt.subplots(figsize=(7.5, 3.3), dpi=160)
-                bars = ax.bar(grouped.index.astype(str), grouped.values, color="#0EA5E9", edgecolor="#0284C7")
-                ax.set_title(f"Top {cat_col} by {num_col}", fontsize=11, fontweight="bold", color="#0F172A")
-                ax.set_ylabel(num_col, fontsize=9)
-                ax.grid(axis="y", linestyle="--", alpha=0.4)
-                plt.xticks(rotation=25, ha="right", fontsize=8)
-                for bar in bars:
-                    height = bar.get_height()
-                    ax.annotate(
-                        f"{height:,.0f}",
-                        xy=(bar.get_x() + bar.get_width() / 2, height),
-                        xytext=(0, 3),
-                        textcoords="offset points",
-                        ha="center",
-                        fontsize=7,
-                    )
-                plt.tight_layout()
-                buf = io.BytesIO()
-                fig.savefig(buf, format="png", bbox_inches="tight")
-                plt.close(fig)
-                images.append((f"Top {cat_col} by Total {num_col}", buf.getvalue()))
-
-        # Chart 2 fallback: Histogram of primary numeric column if no categories exist
-        if len(images) < 2 and col_types["numeric"]:
-            num_col = col_types["numeric"][0]
-            vals = pd.to_numeric(df[num_col], errors="coerce").dropna()
-            if len(vals) >= 3:
-                fig, ax = plt.subplots(figsize=(7.5, 3.2), dpi=160)
-                ax.hist(vals, bins=20, color="#10B981", edgecolor="#059669", alpha=0.85)
-                ax.set_title(f"Distribution of {num_col}", fontsize=11, fontweight="bold", color="#0F172A")
-                ax.set_xlabel(num_col, fontsize=9)
-                ax.set_ylabel("Frequency", fontsize=9)
-                ax.grid(axis="y", linestyle="--", alpha=0.4)
-                plt.tight_layout()
-                buf = io.BytesIO()
-                fig.savefig(buf, format="png", bbox_inches="tight")
-                plt.close(fig)
-                images.append((f"Distribution of {num_col}", buf.getvalue()))
-    except Exception:
-        plt.close("all")
-
-    return images[:2]

@@ -1,7 +1,8 @@
-"""Non-destructive data cleaning utilities and CSV export helpers."""
+"""Non-destructive data cleaning utilities and CSV / Excel / JSON export helpers."""
 
 from __future__ import annotations
 
+import io
 from typing import Any
 
 import pandas as pd
@@ -70,9 +71,7 @@ def apply_cleaning_operations(
         trimmed_cols = 0
         for col in cleaned.columns:
             if pd.api.types.is_object_dtype(cleaned[col]) or pd.api.types.is_string_dtype(cleaned[col]):
-                cleaned[col] = cleaned[col].apply(
-                    lambda v: v.strip() if isinstance(v, str) else v
-                )
+                cleaned[col] = cleaned[col].apply(lambda v: v.strip() if isinstance(v, str) else v)
                 trimmed_cols += 1
         if trimmed_cols:
             audit_log.append(f"Trimmed leading/trailing whitespace in {trimmed_cols} text column(s).")
@@ -157,3 +156,16 @@ def apply_cleaning_operations(
 def export_dataframe_csv(df: pd.DataFrame) -> bytes:
     """Serialize DataFrame to UTF-8 with BOM CSV bytes for smooth Excel opening."""
     return df.to_csv(index=False).encode("utf-8-sig")
+
+
+def export_dataframe_excel(df: pd.DataFrame, sheet_name: str = "Data") -> bytes:
+    """Serialize DataFrame to Excel .xlsx bytes via OpenPyXL."""
+    buf = io.BytesIO()
+    with pd.ExcelWriter(buf, engine="openpyxl") as writer:
+        df.to_excel(writer, index=False, sheet_name=sheet_name[:31] or "Data")
+    return buf.getvalue()
+
+
+def export_dataframe_json(df: pd.DataFrame) -> bytes:
+    """Serialize DataFrame to cleanly formatted JSON records bytes."""
+    return df.to_json(orient="records", date_format="iso", indent=2).encode("utf-8")

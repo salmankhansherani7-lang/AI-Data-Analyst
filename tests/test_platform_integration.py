@@ -15,19 +15,24 @@ from modules.security import detect_sensitive_columns, redact_secrets_from_text
 from modules.visualization import CHART_TYPES, build_plotly_chart, validate_chart_selection
 
 
-def test_all_seven_chart_types_on_sample_data():
+def test_all_twelve_chart_types_on_sample_data():
     res = load_sample_dataset()
     assert res.success and res.df is not None
     df = res.df
 
     chart_configs = [
-        ("Bar Chart", "Category", "Sales", "Region"),
         ("Line Chart", "Order_Date", "Sales", None),
+        ("Bar Chart", "Category", "Sales", "Region"),
+        ("Horizontal Bar Chart", "Region", "Profit", None),
         ("Pie Chart", "Region", "Profit", None),
+        ("Donut Chart", "Category", "Sales", None),
         ("Scatter Plot", "Sales", "Profit", "Category"),
         ("Histogram", "Sales", None, "Region"),
         ("Box Plot", "Category", "Profit", None),
-        ("Correlation Heatmap", None, None, None),
+        ("Area Chart", "Order_Date", "Sales", None),
+        ("Heatmap", "Region", "Category", None),
+        ("Correlation Matrix", None, None, None),
+        ("Distribution Plot", "Sales", None, None),
     ]
     assert set(c[0] for c in chart_configs) == set(CHART_TYPES)
 

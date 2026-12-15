@@ -31,8 +31,14 @@ build/
 Thumbs.db
 desktop.ini
 
-# User-Uploaded / Private Datasets (keep sample_data/)
+# User-Uploaded / Private Datasets & Local History DB (keep sample_data/)
 uploads/
+data/
 private_data/
 *.sqlite
 *.db
+
+# Frontend build & dependencies
+frontend/node_modules/
+frontend/.vite/
+

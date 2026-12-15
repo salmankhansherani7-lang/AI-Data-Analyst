@@ -9,26 +9,39 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 ASSETS_DIR = BASE_DIR / "assets"
 SAMPLE_DATA_DIR = BASE_DIR / "sample_data"
+DATA_DIR = BASE_DIR / "data"
+UPLOADS_DIR = BASE_DIR / "uploads"
+FRONTEND_DIST_DIR = BASE_DIR / "frontend" / "dist"
+DB_PATH = DATA_DIR / "analytics_history.db"
 LOGO_PATH = ASSETS_DIR / "logo.png"
 SAMPLE_DATA_PATH = SAMPLE_DATA_DIR / "sample_sales.csv"
 
 APP_TITLE = "AI Data Analyst"
 APP_SUBTITLE = "Upload Your Data. Ask Anything. Discover Insights."
 
-DEFAULT_GEMINI_MODEL = "gemini-3.8-flash"
+DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
 AVAILABLE_GEMINI_MODELS = [
-    "gemini-3.8-flash",
     "gemini-2.5-flash",
-    "gemini-2.5-pro",
     "gemini-2.0-flash",
+    "gemini-2.5-pro",
+    "gemini-3.8-flash",
 ]
 
-SUPPORTED_EXTENSIONS = (".csv", ".xlsx", ".xls")
+STRUCTURED_EXTENSIONS = (".csv", ".xlsx", ".xls", ".json", ".tsv", ".parquet", ".xml")
+DOCUMENT_EXTENSIONS = (".pdf", ".txt", ".docx")
+SUPPORTED_EXTENSIONS = STRUCTURED_EXTENSIONS + DOCUMENT_EXTENSIONS
+
 MAX_FILE_SIZE_MB = 50
 MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024
 LARGE_ROW_WARNING_THRESHOLD = 100_000
 MAX_PREVIEW_ROWS = 500
 MAX_AI_SAMPLE_ROWS = 12
+
+
+def ensure_runtime_dirs() -> None:
+    """Create local runtime directories for SQLite history and uploaded datasets."""
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def load_environment() -> None:
@@ -41,13 +54,7 @@ def load_environment() -> None:
 
 
 def get_configured_api_key(session_key: str | None = None) -> str:
-    """Resolve Gemini API key securely from session, Streamlit secrets, or env.
-
-    Priority:
-    1. Explicit session key entered by user in Settings (not persisted to disk).
-    2. Environment variable GEMINI_API_KEY (including .env via python-dotenv).
-    3. Streamlit st.secrets["GEMINI_API_KEY"] if running inside Streamlit.
-    """
+    """Resolve Gemini API key securely from explicit override, environment, or Streamlit secrets."""
     if session_key and session_key.strip():
         return session_key.strip()
 

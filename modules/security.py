@@ -75,19 +75,25 @@ def validate_uploaded_file(
             f"File size ({size_mb:.2f} MB) exceeds the maximum allowed limit of {MAX_FILE_SIZE_MB} MB.",
         )
 
-    if ext == ".xlsx":
+    if ext in {".xlsx", ".docx"}:
         if not (file_bytes.startswith(b"PK\x03\x04") or file_bytes.startswith(b"PK\x05\x06")):
-            return False, "Invalid .xlsx file signature. Please upload a valid Excel workbook."
+            return False, f"Invalid {ext} file signature. Please upload a valid Office Open XML file."
     elif ext == ".xls":
         if not file_bytes.startswith(b"\xd0\xcf\x11\xe0"):
             return (
                 False,
                 "Invalid .xls file signature. Ensure the file is a valid binary Excel 97-2003 workbook or save it as .xlsx/.csv.",
             )
-    elif ext == ".csv":
+    elif ext == ".pdf":
+        if b"%PDF-" not in file_bytes[:1024]:
+            return False, "Invalid .pdf file signature. Please upload a valid PDF document."
+    elif ext == ".parquet":
+        if not (file_bytes.startswith(b"PAR1") or file_bytes.endswith(b"PAR1")):
+            return False, "Invalid .parquet file signature. Please upload a valid Apache Parquet file."
+    elif ext in {".csv", ".tsv", ".json", ".txt", ".xml"}:
         is_utf16 = file_bytes.startswith(b"\xff\xfe") or file_bytes.startswith(b"\xfe\xff")
         if not is_utf16 and b"\x00" in file_bytes[:4096]:
-            return False, "The uploaded .csv file appears to contain binary data rather than text."
+            return False, f"The uploaded {ext} file appears to contain binary data rather than text."
 
     return True, "Valid file."
 
@@ -126,7 +132,7 @@ def sanitize_column_names(columns: Iterable[object]) -> tuple[list[str], dict[st
 def detect_sensitive_columns(df: pd.DataFrame) -> list[dict[str, str]]:
     """Detect columns that likely contain PII or sensitive fields."""
     findings: list[dict[str, str]] = []
-    if df.empty:
+    if df is None or df.empty:
         return findings
 
     for col in df.columns:
@@ -165,7 +171,7 @@ def redact_sensitive_columns(df: pd.DataFrame, sensitive_columns: Iterable[str])
     return safe_df
 
 
-def sanitize_user_prompt(text: str, max_length: int = 1200) -> str:
+def sanitize_user_prompt(text: str, max_length: int = 1600) -> str:
     """Clean control characters and bound length for user questions."""
     if not text:
         return ""

@@ -1,156 +1,51 @@
-# AI Data Analyst — Intelligent Data Analysis Platform
+# AI Data Analyst — Commercial AI Analytics Platform
 
 > **"Upload Your Data. Ask Anything. Discover Insights."**
 
-AI Data Analyst is a production-ready, beginner-friendly data analytics platform built with **Python, Streamlit, Pandas, Plotly, ReportLab, and Google Gemini (`google-genai`)**. It empowers anyone—without knowing Python, SQL, or Excel formulas—to upload CSV or Excel datasets, explore automated statistical profiles, build interactive charts, ask questions in plain English, and export polished PDF executive reports.
+AI Data Analyst is a full-stack commercial-grade data analytics platform built with **React, TypeScript, Tailwind CSS, Plotly.js, FastAPI, Python, Pandas, NumPy, Scikit-learn, ReportLab, SQLite, and Google Gemini (`google-genai`)**.
 
 ---
 
-## Features
+## Core Capabilities
 
-- **Beginner-Friendly Getting Started Experience:** Interactive 7-step tutorial, visual AI workflow explanation, clickable example questions, live onboarding checklist, and a built-in `sample_sales.csv` demo dataset.
-- **Robust File Upload & Validation:** Supports `.csv` (auto-encoding & delimiter detection), `.xlsx` (multi-sheet), and `.xls` with file signature checks, 50 MB size guardrails, duplicate/unusual column name normalization, and immutable raw dataset preservation.
-- **Automatic Statistical Profiling:** Mean, median, mode, standard deviation, min/max, quartiles, skewness, missing value analysis, duplicate row detection, Pearson/Spearman correlations, and 1.5× IQR outlier detection.
-- **Non-Destructive Data Cleaning:** Remove duplicates, trim whitespace, drop empty columns, parse dates, and impute missing values on a separate working copy with instant rollback and CSV export.
-- **Interactive Plotly Visualizations:** Bar charts, line charts, pie/donut charts, scatter plots, histograms, box plots, and correlation heatmaps with column compatibility checks and standalone HTML downloads.
-- **Google Gemini AI Assistant & Insights:** Grounded via **Verified Pandas Computations** (the LLM never invents math or executes arbitrary code), with automatic PII/sensitive column redaction and complete local Pandas fallback if Gemini is unavailable.
-- **Executive PDF Reports:** One-click ReportLab PDF reports combining dataset overview tables, statistical summaries, missing value diagnostics, embedded visualizations, and AI recommendations.
-- **Light & Dark SaaS Themes:** Clean, modern responsive dashboard styling across all 8 pages.
-
----
-
-## Screenshots
-
-> Add screenshots of your running deployment here after launch:
-> - `Getting Started & Onboarding Checklist`
-> - `Data Analysis & Profiling Dashboard`
-> - `Interactive Plotly Visualizations`
-> - `Conversational AI Assistant (Gemini + Verified Pandas)`
-> - `Executive PDF Report Preview`
+- **Modern SaaS Interface:** Fixed collapsible navy sidebar (`#172B4D`), clean white/light-blue surface cards (`#F6F8FC`), Light & Dark theme modes (Light default), dynamic KPI cards with mini SVG sparklines, and a docked right-side **Ask AI ✨** panel.
+- **Universal File Upload & Management:** Multi-file drag & drop supporting **CSV, XLSX, XLS, JSON, TSV, Parquet, XML, PDF (text, tables, and scanned OCR fallback), DOCX, and TXT**, with search, sort, column filters, pagination, Excel multi-sheet switching, and non-destructive cleaning with confirmation modal.
+- **Advanced Data Analysis Engine:** Descriptive statistics (Mean, Median, Mode, Std Dev, Variance, Min, Max, Quartiles, Skewness), Univariate Explorer, Bivariate comparisons, Multivariate PCA + K-Means clustering (`scikit-learn`), Correlation matrices, IQR & Z-Score outlier detection, and Data Quality auditing.
+- **12-Type Interactive Visualization Studio:** Line, Bar, Horizontal Bar, Pie, Donut, Scatter, Histogram, Box Plot, Area, Heatmap, Correlation Matrix, and Distribution Plot — controlled manually or via AI prompts, with **PNG, SVG, Data CSV, and Individual Chart PDF** exports.
+- **Verified AI Data Analyst (Google Gemini + Pandas Grounding):** Questions trigger verified Pandas calculations, tables, and interactive charts first before Gemini explains insights. Includes automatic model fallback, timeout/retry handling, PII redaction, and local Pandas fallback when Gemini is offline.
+- **Interactive PDF Preview & Download System:** Live embedded PDF previewer with zoom controls (`Complete Analytics`, `Executive Summary`, `Statistical`, `Data Quality`, and `Multi-Chart PDF Bundles`), plus **Original CSV, Cleaned CSV, Filtered CSV, Excel (.xlsx), and JSON** exports.
+- **Persistent SQLite History & Settings:** Saves uploaded dataset sessions, AI chat history, saved visualizations, generated reports, and user preferences in SQLite (`data/analytics_history.db`).
 
 ---
 
-## Technology Stack
+## Quick Start (Full-Stack App)
 
-| Layer | Technology |
-| :--- | :--- |
-| **Language** | Python 3.12+ |
-| **Web UI** | Streamlit (`st.navigation`, Light/Dark CSS theme) |
-| **Data & Math** | Pandas, NumPy |
-| **Spreadsheets** | OpenPyXL (`.xlsx`), xlrd (`.xls`) |
-| **Visualizations** | Plotly (interactive), Matplotlib (PDF chart snapshots) |
-| **AI Integration** | Google Gemini API (`google-genai`, default `gemini-3.8-flash`) |
-| **PDF Reports** | ReportLab |
-| **Testing** | Pytest |
-
----
-
-## Project Structure
-
-```text
-AI-Data-Analyst/
-├── app.py                              # Main Streamlit entrypoint & navigation
-├── requirements.txt                    # Python dependencies
-├── README.md                           # Project documentation
-├── .gitignore                          # Excludes .env, secrets, venv, caches
-├── .env.example                        # Safe environment variable template
-├── .streamlit/
-│   └── config.toml                     # Streamlit server & UI configuration
-├── assets/
-│   └── logo.png                        # Brand icon
-├── sample_data/
-│   └── sample_sales.csv                # Built-in retail sales demo dataset
-├── modules/
-│   ├── config.py                       # Constants, paths, env/secrets loading
-│   ├── security.py                     # File signatures, PII detection, prompt safety
-│   ├── file_handler.py                 # CSV/XLSX/XLS loader & metadata extractor
-│   ├── data_cleaner.py                 # Non-destructive cleaning & CSV export
-│   ├── data_analyzer.py                # Stats, outliers, correlations & safe query engine
-│   ├── visualization.py                # Validated Plotly builder & PDF chart renderer
-│   ├── ai_assistant.py                 # Google Gemini SDK + local Pandas fallback
-│   ├── report_generator.py             # ReportLab PDF executive report generator
-│   └── ui_theme.py                     # Light/Dark SaaS styling & session helpers
-├── pages/
-│   ├── 1_Getting_Started.py            # Welcome guide, tutorial, checklist & demo
-│   ├── 2_Data_Analysis.py              # Metadata, stats, correlations, outliers, cleaning
-│   ├── 3_AI_Assistant.py               # Conversational Q&A with verified evidence
-│   ├── 4_Visualizations.py             # 7 interactive Plotly chart builders
-│   ├── 5_AI_Insights.py                # Statistical findings vs AI recommendations
-│   ├── 6_Reports.py                    # ReportLab PDF & CSV export center
-│   ├── 7_Settings.py                   # Theme, Gemini model/key test, privacy controls
-│   └── 8_About_Project.py              # Architecture & responsible AI overview
-└── tests/
-    ├── test_file_handler.py
-    ├── test_data_analyzer.py
-    ├── test_data_cleaner.py
-    └── test_platform_integration.py
-```
-
----
-
-## Local Installation & Running
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/salmankhansherani7-lang/AI-Data-Analyst.git
-   cd AI-Data-Analyst
+1. **Install Python dependencies**
+   ```powershell
+   uv pip install --python .\.venv\Scripts\python.exe -r requirements.txt
    ```
 
-2. **Create and activate a virtual environment**
-   ```bash
-   python -m venv .venv
-   # Windows PowerShell:
-   .venv\Scripts\Activate.ps1
-   # macOS / Linux:
-   source .venv/bin/activate
+2. **Build the React frontend** (already prebuilt in `frontend/dist` after setup)
+   ```powershell
+   cd frontend
+   npm install
+   npm run build
+   cd ..
    ```
 
-3. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Configure environment variables**
-   Copy `.env.example` to `.env` and add your own Google Gemini API key (never commit `.env`):
+3. **Configure Gemini API securely in `.env`** (never commit `.env`)
    ```env
    GEMINI_API_KEY=your_gemini_api_key_here
-   GEMINI_MODEL=gemini-3.8-flash
+   GEMINI_MODEL=gemini-2.5-flash
    ```
 
-5. **Run the application**
-   ```bash
-   streamlit run app.py
+4. **Launch the Platform (Single Command)**
+   ```powershell
+   .\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
    ```
+   Open **http://127.0.0.1:8000** in your browser.
 
-6. **Run automated tests**
-   ```bash
-   pytest -v
+5. **Run Automated Tests**
+   ```powershell
+   .\.venv\Scripts\python.exe -m pytest -v
    ```
-
----
-
-## Example Usage
-
-1. Launch the app and read **Home / Getting Started** (or click **Try Sample Dataset**).
-2. Inspect KPIs, missing values, duplicates, correlations, and outliers under **Data Analysis**.
-3. Build interactive charts on **Visualizations**.
-4. Ask questions in **AI Assistant** such as:
-   - *"What are my total sales?"*
-   - *"Which product has the highest profit?"*
-   - *"Show monthly sales trends."*
-   - *"Find missing values."*
-5. Export an executive brief under **Reports → Build PDF Report**.
-
----
-
-## Deployment on Streamlit Community Cloud
-
-1. Push this repository (without `.env` or secrets) to GitHub (`main` branch).
-2. Visit [https://share.streamlit.io/](https://share.streamlit.io/) and sign in with GitHub.
-3. Click **Create app** → select repository `AI-Data-Analyst`, branch `main`, and main file `app.py`.
-4. Open **Advanced settings → Secrets** and configure:
-   ```toml
-   GEMINI_API_KEY = "your_actual_gemini_api_key"
-   GEMINI_MODEL = "gemini-3.8-flash"
-   ```
-5. Click **Deploy!**
