@@ -32,6 +32,9 @@ def generate_single_chart_pdf(
     aggregation: str = "sum",
     top_n: int = 12,
     title: str | None = None,
+    date_granularity: str = "auto",
+    sort_by: str = "auto",
+    show_markers: bool | None = None,
 ) -> bytes:
     """Export an individual visualization chart as a polished single-page PDF."""
     return generate_multi_chart_pdf(
@@ -46,6 +49,9 @@ def generate_single_chart_pdf(
                 "aggregation": aggregation,
                 "top_n": top_n,
                 "title": title or chart_type,
+                "date_granularity": date_granularity,
+                "sort_by": sort_by,
+                "show_markers": show_markers,
             }
         ],
     )
@@ -114,6 +120,9 @@ def generate_multi_chart_pdf(
             top_n=int(cfg.get("top_n", 12)),
             title=cfg.get("title"),
             fmt="png",
+            date_granularity=cfg.get("date_granularity", "auto"),
+            sort_by=cfg.get("sort_by", "auto"),
+            show_markers=cfg.get("show_markers"),
         )
         chart_title = cfg.get("title") or cfg.get("chart_type", f"Chart {idx}")
         story.append(Paragraph(f"{idx}. {_escape_html(chart_title)}", h2_style))

@@ -208,11 +208,39 @@ def apply_saas_theme() -> None:
             font-weight: 600 !important;
         }}
 
-        /* Main container spacing */
+        /* Ensure Streamlit's fixed top toolbar never overlaps app controls */
+        header[data-testid="stHeader"] {{
+            background-color: {"rgba(11, 17, 32, 0.88)" if is_dark else "rgba(246, 248, 252, 0.88)"} !important;
+            backdrop-filter: blur(8px) !important;
+            height: 3.25rem !important;
+            z-index: 999 !important;
+        }}
+
+        /* Main container spacing: clear stHeader at top and Manage app badge at bottom */
         .block-container {{
-            padding-top: 1.25rem !important;
-            padding-bottom: 2.5rem !important;
+            padding-top: 4.25rem !important;
+            padding-left: 1.75rem !important;
+            padding-right: 1.75rem !important;
+            padding-bottom: 3.5rem !important;
             max-width: 1440px !important;
+        }}
+
+        /* Prevent button text clipping on narrower viewports */
+        div[data-testid="stButton"] > button,
+        div[data-testid="stDownloadButton"] > button,
+        div[data-testid="stPopover"] > div > button {{
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            min-height: 2.4rem !important;
+        }}
+
+        @media (max-width: 900px) {{
+            .block-container {{
+                padding-top: 4rem !important;
+                padding-left: 1rem !important;
+                padding-right: 1rem !important;
+            }}
         }}
 
         /* Override Streamlit cards/containers */
@@ -410,53 +438,58 @@ def render_sidebar_footer() -> None:
 
 
 def render_top_bar(page_title: str, subtitle: str = "") -> tuple[dict[str, Any] | None, pd.DataFrame | None]:
-    """Render consistent SaaS top navigation bar with dataset selector, notifications, and New Analysis button."""
+    """Render consistent SaaS top navigation bar with full clearance below Streamlit's header."""
     datasets = db.list_datasets()
     rec, df = get_active_dataset_bundle()
 
-    bar_col1, bar_col2, bar_col3, bar_col4 = st.columns([2.6, 1.8, 0.9, 1.1])
-    with bar_col1:
-        st.markdown(
-            f"""
-            <div style="padding:4px 0;">
-                <h2 style="margin:0; font-size:1.35rem; font-weight:700;">{html.escape(page_title)}</h2>
-                <p style="margin:2px 0 0 0; font-size:0.8rem; color:var(--muted);">{html.escape(subtitle or 'Upload Your Data. Ask Anything. Discover Insights.')}</p>
-            </div>
-            """,
-            unsafe_allow_html=True,
+    with st.container(border=True):
+        bar_col1, bar_col2, bar_col3, bar_col4 = st.columns(
+            [2.3, 1.9, 1.05, 1.25],
+            gap="small",
+            vertical_alignment="center",
         )
-    with bar_col2:
-        if datasets:
-            ds_ids = [d["id"] for d in datasets]
-            ds_labels = {d["id"]: f"{d['name']} ({d['row_count']:,} rows)" for d in datasets}
-            current_id = st.session_state.get("active_dataset_id")
-            idx = ds_ids.index(current_id) if current_id in ds_ids else 0
-            chosen = st.selectbox(
-                "Active Dataset",
-                options=ds_ids,
-                index=idx,
-                format_func=lambda i: ds_labels.get(i, i),
-                label_visibility="collapsed",
-                key="topbar_dataset_selector",
+        with bar_col1:
+            st.markdown(
+                f"""
+                <div style="padding:2px 0; min-width:0;">
+                    <h2 style="margin:0; font-size:1.3rem; font-weight:700; line-height:1.25;">{html.escape(page_title)}</h2>
+                    <p style="margin:3px 0 0 0; font-size:0.8rem; color:var(--muted); line-height:1.35;">{html.escape(subtitle or 'Upload Your Data. Ask Anything. Discover Insights.')}</p>
+                </div>
+                """,
+                unsafe_allow_html=True,
             )
-            if chosen != current_id:
-                st.session_state["active_dataset_id"] = chosen
-                st.rerun()
-        else:
-            st.caption("No dataset uploaded yet")
-
-    with bar_col3:
-        warnings = rec.get("warnings", []) if rec else []
-        with st.popover(f"Alerts ({len(warnings)})", width="stretch"):
-            if warnings:
-                for w in warnings:
-                    st.info(w)
+        with bar_col2:
+            if datasets:
+                ds_ids = [d["id"] for d in datasets]
+                ds_labels = {d["id"]: f"{d['name']} ({d['row_count']:,} rows)" for d in datasets}
+                current_id = st.session_state.get("active_dataset_id")
+                idx = ds_ids.index(current_id) if current_id in ds_ids else 0
+                chosen = st.selectbox(
+                    "Active Dataset",
+                    options=ds_ids,
+                    index=idx,
+                    format_func=lambda i: ds_labels.get(i, i),
+                    label_visibility="collapsed",
+                    key="topbar_dataset_selector",
+                )
+                if chosen != current_id:
+                    st.session_state["active_dataset_id"] = chosen
+                    st.rerun()
             else:
-                st.caption("No alerts for the active dataset.")
+                st.caption("No dataset uploaded yet")
 
-    with bar_col4:
-        if st.button("+ New Analysis", type="primary", width="stretch", key="topbar_new_analysis"):
-            st.switch_page("pages/2_Data_Management.py")
+        with bar_col3:
+            warnings = rec.get("warnings", []) if rec else []
+            with st.popover(f"Alerts ({len(warnings)})", width="stretch"):
+                if warnings:
+                    for w in warnings:
+                        st.info(w)
+                else:
+                    st.caption("No alerts for the active dataset.")
+
+        with bar_col4:
+            if st.button("+ New Analysis", type="primary", width="stretch", key="topbar_new_analysis"):
+                st.switch_page("pages/2_Data_Management.py")
 
     return rec, df
 
