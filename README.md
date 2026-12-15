@@ -49,3 +49,22 @@ AI Data Analyst is a full-stack commercial-grade data analytics platform built w
    ```powershell
    .\.venv\Scripts\python.exe -m pytest -v
    ```
+
+---
+
+## Online Cloud Deployment
+
+This repository includes production deployment configurations (`Dockerfile`, `render.yaml`, `Procfile`, `runtime.txt`):
+
+### Option A: Deploy to Render (Recommended — Free Tier & Auto-Blueprint)
+1. Sign in at [https://dashboard.render.com/](https://dashboard.render.com/) with GitHub (`salmankhansherani7-lang`).
+2. Click **New + → Blueprint** (or **New + → Web Service**) and select `salmankhansherani7-lang/AI-Data-Analyst` (`main` branch).
+3. Render automatically reads `render.yaml` (`uvicorn backend.main:app --host 0.0.0.0 --port $PORT`, health check `/api/health`).
+4. Set environment variable `GEMINI_API_KEY` in Render's **Environment** settings and deploy.
+
+### Option B: Deploy via Docker (Railway / Fly.io / Hugging Face Spaces)
+```bash
+docker build -t ai-data-analyst .
+docker run -p 8000:8000 -e GEMINI_API_KEY="your_key" ai-data-analyst
+```
+
