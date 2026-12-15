@@ -48,7 +48,7 @@ def load_environment() -> None:
     """Load environment variables from the local .env file if present."""
     env_path = BASE_DIR / ".env"
     if env_path.exists():
-        load_dotenv(dotenv_path=env_path, override=False)
+        load_dotenv(dotenv_path=env_path, override=True)
     else:
         load_dotenv(override=False)
 

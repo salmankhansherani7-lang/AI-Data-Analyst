@@ -108,6 +108,7 @@ def test_end_to_end_fastapi_workflow(tmp_path, monkeypatch):
             fn.__defaults__ = fn.__defaults__[:-1] + (test_db,)
     monkeypatch.setattr(db, "UPLOADS_DIR", test_uploads)
     monkeypatch.setattr(main_mod, "UPLOADS_DIR", test_uploads)
+    monkeypatch.setattr(main_mod, "_get_api_key", lambda override=None: override or "")
 
     client = TestClient(app)
 
@@ -194,6 +195,9 @@ def test_end_to_end_fastapi_workflow(tmp_path, monkeypatch):
     assert len(hist["datasets"]) == 1
     assert len(hist["reports"]) == 1
 
-    health_res = client.post("/api/settings/test-gemini", json={"api_key": "", "model": "gemini-2.5-flash"}).json()
+    health_res = client.post(
+        "/api/settings/test-gemini",
+        json={"api_key": "invalid_dummy_key_for_test", "model": "gemini-2.5-flash"},
+    ).json()
     assert health_res["connected"] is False
 
