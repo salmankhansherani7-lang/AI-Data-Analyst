@@ -53,7 +53,10 @@ def test_all_twelve_chart_types_on_sample_data():
     assert "numeric" in msg.lower()
 
 
-def test_ai_fallback_missing_and_invalid_key_and_security():
+def test_ai_fallback_missing_and_invalid_key_and_security(monkeypatch):
+    import modules.ai_assistant as ai_mod
+
+    monkeypatch.setattr(ai_mod, "get_configured_api_key", lambda override=None: override or "")
     df = pd.DataFrame(
         {
             "Customer_Email": ["alice@example.com", "bob@example.com"],
